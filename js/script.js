@@ -28,6 +28,8 @@ const showControlButtonsSetting = document.querySelector("#show-control-buttons-
 const controlButtonsElement = document.querySelector(".control-buttons");
 const whitePlayerModeButton = document.querySelector("#white-player-mode-button");
 const blackPlayerModeButton = document.querySelector("#black-player-mode-button");
+const previousPositionButton = document.querySelector("#previous-position-button");
+const nextPositionButton = document.querySelector("#next-position-button");
 const pieceStyleOptions = document.querySelector("#piece-style-options");
 const pieceStyleStatus = document.querySelector("#piece-style-status");
 let preferences = readPreferences();
@@ -37,6 +39,11 @@ let automaticPlayers = { w: preferences.whiteAutoPlay, b: preferences.blackAutoP
 const automaticPlayerGeneration = { w: 0, b: 0 };
 let automaticMoveInProgress = false;
 let deferredAutomaticMove = null;
+const positionHistory = {
+  moves: [],
+  ply: 0,
+  startClock: null,
+};
 
 function applyBoardTheme(themeName) {
   const theme = BOARD_THEMES[themeName] || BOARD_THEMES.classic;
@@ -532,6 +539,112 @@ function resetClocks() {
   updateClockDisplay(true);
 }
 
+function captureClockSnapshot() {
+  const elapsed = { w: chessClock.elapsed.w, b: chessClock.elapsed.b };
+  if (chessClock.state === "running" && chessClock.activeColor && chessClock.startedAt !== null) {
+    elapsed[chessClock.activeColor] += Math.max(0, performance.now() - chessClock.startedAt);
+  }
+  return {
+    elapsed,
+    state: chessClock.state,
+    activeColor: chessClock.activeColor,
+  };
+}
+
+function restoreClockSnapshot(snapshot) {
+  if (chessClock.intervalId !== null) {
+    window.clearInterval(chessClock.intervalId);
+    chessClock.intervalId = null;
+  }
+  chessClock.elapsed = { w: snapshot.elapsed.w, b: snapshot.elapsed.b };
+  chessClock.activeColor = null;
+  chessClock.startedAt = null;
+  displayedClockSeconds = { w: null, b: null };
+  if (snapshot.state === "finished" || game.isGameOver()) {
+    chessClock.state = "finished";
+  } else if (snapshot.state === "running" && snapshot.activeColor) {
+    chessClock.state = "ready";
+    startClock(snapshot.activeColor);
+  } else {
+    chessClock.state = "ready";
+  }
+  updateClockDisplay(true);
+}
+
+function resetPositionHistory() {
+  positionHistory.moves = [];
+  positionHistory.ply = 0;
+  positionHistory.startClock = captureClockSnapshot();
+  updateHistoryControls();
+}
+
+function updateHistoryControls() {
+  const blocked = isDesignMode || moveAnimationState !== null;
+  previousPositionButton.disabled = blocked || positionHistory.ply === 0;
+  nextPositionButton.disabled = blocked || positionHistory.ply >= positionHistory.moves.length;
+  const reviewing = !isDesignMode && positionHistory.ply < positionHistory.moves.length;
+  previousPositionButton.setAttribute("aria-label", reviewing ? "Posición anterior. Una jugada nueva continúa desde aquí." : "Posición anterior");
+  nextPositionButton.setAttribute("aria-label", "Posición siguiente");
+}
+
+function recordPlayedMove(move) {
+  if (positionHistory.ply < positionHistory.moves.length) {
+    positionHistory.moves.length = positionHistory.ply;
+  }
+  positionHistory.moves.push({
+    from: move.from,
+    to: move.to,
+    promotion: move.promotion ?? null,
+    clock: captureClockSnapshot(),
+  });
+  positionHistory.ply = positionHistory.moves.length;
+  updateHistoryControls();
+}
+
+function releaseBoardInteraction() {
+  closePromotionSelector();
+  cancelMoveAnimation(false);
+  dragState?.ghost?.remove();
+  dragState = null;
+  clearSelection();
+  deferredAutomaticMove = null;
+}
+
+function syncHistoryPosition(clockSnapshot) {
+  const previousMove = positionHistory.moves[positionHistory.ply - 1];
+  lastMove = previousMove ? { from: previousMove.from, to: previousMove.to } : null;
+  gameOverNotified = game.isGameOver();
+  restoreClockSnapshot(clockSnapshot);
+  renderBoard();
+  scheduleAutomaticEvaluation(positionHistory.ply === positionHistory.moves.length);
+}
+
+function showPreviousPosition() {
+  if (isDesignMode || moveAnimationState || positionHistory.ply === 0) return;
+  releaseBoardInteraction();
+  const undone = game.undo();
+  if (!undone) return;
+  positionHistory.ply -= 1;
+  const clockSnapshot = positionHistory.ply === 0
+    ? positionHistory.startClock
+    : positionHistory.moves[positionHistory.ply - 1].clock;
+  syncHistoryPosition(clockSnapshot);
+}
+
+function showNextPosition() {
+  if (isDesignMode || moveAnimationState || positionHistory.ply >= positionHistory.moves.length) return;
+  releaseBoardInteraction();
+  const recorded = positionHistory.moves[positionHistory.ply];
+  const move = game.move({
+    from: recorded.from,
+    to: recorded.to,
+    ...(recorded.promotion ? { promotion: recorded.promotion } : {}),
+  });
+  if (!move) return;
+  positionHistory.ply += 1;
+  syncHistoryPosition(recorded.clock);
+}
+
 function getKingSquare(color, position) {
   for (let row = 0; row < position.length; row += 1) {
     for (let column = 0; column < position[row].length; column += 1) {
@@ -736,10 +849,13 @@ function hideDesignMessage() {
 }
 
 function getGameMessage() {
+  const reviewing = positionHistory.ply < positionHistory.moves.length;
+  const continuation = reviewing ? " Una jugada nueva continúa la partida desde esta posición." : "";
   if (game.isCheckmate()) return `Jaque mate. Ganan las ${game.turn() === "w" ? "negras" : "blancas"}.`;
   if (game.isStalemate()) return "Tablas por ahogado.";
   if (game.isDraw()) return "La partida ha terminado en tablas.";
-  if (game.isCheck()) return `Jaque a las ${game.turn() === "w" ? "blancas" : "negras"}.`;
+  if (game.isCheck()) return `Jaque a las ${game.turn() === "w" ? "blancas" : "negras"}.${continuation}`;
+  if (reviewing) return "Posición anterior. Puedes seguir jugando desde aquí; una jugada nueva sustituye las siguientes.";
   return "Selecciona una pieza de tu turno para ver sus movimientos legales.";
 }
 
@@ -959,6 +1075,7 @@ function renderBoard() {
   panelNote.textContent = isDesignMode ? "Modo Diseño activo. Selecciona una pieza y una casilla para editar la posición." : getGameMessage();
   updatePromotionSelectorPosition();
   updateAnalysisControls();
+  updateHistoryControls();
 }
 
 function turnCardDesignState(active) {
@@ -1069,6 +1186,7 @@ function makeMove(from, to, promotion = null) {
     if (!move) return false;
     const gameFinished = game.isGameOver();
     switchClock(moverColor, game.turn());
+    recordPlayedMove(move);
     lastMove = { from: move.from, to: move.to };
     clearSelection();
     startMoveAnimation(sprites);
@@ -1440,6 +1558,7 @@ function startDesignedGame() {
   enterDesignButton.hidden = false;
   document.body.classList.remove("design-mode");
   resetClocks();
+  resetPositionHistory();
   clearSelection();
   lastMove = null;
   dragState?.ghost?.remove();
@@ -1481,6 +1600,7 @@ function clearGameForImportedPosition(candidate) {
   gameOverNotified = false;
   captureHistoryComplete = false;
   resetClocks();
+  resetPositionHistory();
   clearSelection();
   lastMove = null;
   dragState?.ghost?.remove();
@@ -1659,6 +1779,7 @@ function resetGame() {
   gameOverNotified = false;
   captureHistoryComplete = true;
   resetClocks();
+  resetPositionHistory();
   clearSelection();
   lastMove = null;
   dragState?.ghost?.remove();
@@ -1888,6 +2009,7 @@ function isAutomaticJobPositionCurrent(job) {
 
 function isAutomaticPlayerJobCurrent(job) {
   return isAutomaticJobPositionCurrent(job)
+    && job.applyMove !== false
     && automaticPlayers[job.sideToMove]
     && game.turn() === job.sideToMove
     && automaticPlayerGeneration[job.sideToMove] === job.playerGeneration
@@ -2034,7 +2156,7 @@ async function pumpStockfishQueue() {
   }
 }
 
-function scheduleAutomaticEvaluation() {
+function scheduleAutomaticEvaluation(applyMove = true) {
   if (isDesignMode) return;
   deferredAutomaticMove = null;
   const fen = game.fen({ forceEnpassantSquare: true });
@@ -2058,7 +2180,14 @@ function scheduleAutomaticEvaluation() {
   automaticEvaluation = { fen, requestId, status: "searching", scoreType: null, score: 0, sideToMove: game.turn(), depth: 0 };
   renderAutomaticEvaluation();
   const sideToMove = game.turn();
-  queueStockfishJob({ kind: "automatic", id: requestId, fen, sideToMove, playerGeneration: automaticPlayerGeneration[sideToMove] });
+  queueStockfishJob({
+    kind: "automatic",
+    id: requestId,
+    fen,
+    sideToMove,
+    playerGeneration: automaticPlayerGeneration[sideToMove],
+    applyMove,
+  });
 }
 
 function cancelAutomaticEvaluationForDesign() {
@@ -2410,6 +2539,8 @@ boardElement.addEventListener("pointerdown", onPointerDown);
 boardElement.addEventListener("pointermove", onPointerMove);
 boardElement.addEventListener("pointerup", onPointerUp);
 boardElement.addEventListener("pointercancel", onPointerCancel);
+previousPositionButton.addEventListener("click", showPreviousPosition);
+nextPositionButton.addEventListener("click", showNextPosition);
 resetButton.addEventListener("click", resetGame);
 rotateBoardButtons.forEach((button) => button.addEventListener("click", rotateBoard));
 whiteControlButton.addEventListener("click", () => toggleControlView("w"));
@@ -2467,6 +2598,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") updateClockDisplay(true);
 });
 updateClockDisplay(true);
+resetPositionHistory();
 await initializePieceStyles();
 renderBoard();
 scheduleAutomaticEvaluation();

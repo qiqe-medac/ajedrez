@@ -134,6 +134,8 @@ h1 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 650; letter-
 .player-mode-indicator.white { background: #f3f0e7; box-shadow: inset -2px -2px 0 #d8d4c8; }
 .player-mode-indicator.black { border-color: #0e171b; background: #263238; box-shadow: inset 2px 2px 0 #3f5157; }
 .player-mode-button .player-mode-label { min-width: 0; font-size: inherit; overflow-wrap: anywhere; }
+.history-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin-bottom: .6rem; }
+.history-buttons .reset-button { min-width: 0; margin-top: 0; padding-inline: .35rem; font-size: .82rem; }
 .unified-status-card { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: .65rem; margin: 0 0 .65rem; padding: .7rem .8rem; border: 1px solid #ffffff1a; border-radius: 12px; background: var(--color-panel); }
 .status-turn { display: flex; min-width: 0; align-items: center; gap: .55rem; }
 .status-turn-text { min-width: 0; }
