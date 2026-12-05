@@ -36,7 +36,10 @@ body {
 .header-icon-button { display: grid; width: 2.2rem; height: 2.2rem; flex: 0 0 2.2rem; place-items: center; padding: 0; border: 1px solid #ffffff25; border-radius: 10px; background: transparent; color: var(--color-accent); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; transition: background .18s ease, border-color .18s ease; }
 .header-icon-button:hover { border-color: #d3a86788; background: var(--color-panel-raised); }
 .header-icon-button:focus-visible, .settings-close:focus-visible, .board-theme-option:focus-visible, .piece-style-option:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
-.settings-button svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.header-icon-button svg { width: 21px; height: 21px; }
+.reset-button > svg { width: 1.15em; height: 1.15em; flex: 0 0 auto; color: var(--color-accent); }
+.settings-close svg, .promotion-cancel svg { width: 1.1em; height: 1.1em; }
+.message-close svg { width: 1em; height: 1em; }
 .brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--color-text); font-size: 1.15rem; font-weight: 750; letter-spacing: .02em; text-decoration: none; }
 .brand-mark { display: grid; width: 2.2rem; height: 2.2rem; place-items: center; border: 1px solid #ffffff25; border-radius: 10px; color: var(--color-accent); font-size: 1.4rem; }
 .header-caption, .page-footer { color: var(--color-muted); font-size: .82rem; }
@@ -142,7 +145,7 @@ h1 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 650; letter-
 .status-turn-text .eyebrow { margin-bottom: .2rem; }
 .status-evaluation { display: grid; min-width: 0; justify-items: end; gap: .12rem; padding-left: .65rem; border-left: 1px solid #ffffff20; text-align: right; }
 .status-evaluation strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.status-evaluation p { max-width: 100%; margin: 0; color: var(--color-muted); font-size: .65rem; line-height: 1.3; overflow-wrap: anywhere; }
+.status-evaluation p { max-width: 100%; min-height: 2.6em; margin: 0; color: var(--color-muted); font-size: .65rem; line-height: 1.3; overflow-wrap: anywhere; }
 .material-balance { grid-column: 1 / -1; margin: 0; padding-top: .35rem; border-top: 1px solid #ffffff20; color: var(--color-muted); font-size: .66rem; line-height: 1.25; text-align: center; }
 .panel-note { margin: 1.1rem 0 1.4rem; color: var(--color-muted); font-size: .88rem; line-height: 1.55; }
 .reset-button { display: flex; min-height: 44px; align-items: center; justify-content: center; gap: .4rem; padding: .4rem .65rem; border: 1px solid #ffffff24; border-radius: 12px; background: var(--color-panel-raised); color: var(--color-text); font: inherit; font-size: .86rem; font-weight: 650; cursor: pointer; transition: background .18s ease, transform .18s ease; }
@@ -151,7 +154,6 @@ h1 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 650; letter-
 .reset-button:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
 .reset-button.is-active { border-color: #70c2b5a8; background: #24504e; box-shadow: inset 0 0 0 1px #70c2b54a; }
 .reset-button:disabled { cursor: not-allowed; opacity: .55; }
-.reset-button span { color: var(--color-accent); font-size: 1.25rem; }
 .analysis-panel { display: grid; gap: .55rem; margin-top: .55rem; padding: .75rem; border: 1px solid #d3a86766; border-radius: 14px; background: #19272e; }
 .analysis-heading h2 { margin: 0; font-size: .95rem; }
 .analysis-heading p { min-height: 1.3em; margin: .25rem 0 0; color: var(--color-muted); font-size: .72rem; line-height: 1.4; }

@@ -21,9 +21,11 @@
       <p class="header-caption">Analizador de posiciones de ajedrez</p>
       <div class="header-actions" aria-label="Accesos rápidos">
         <button id="settings-button" class="header-icon-button settings-button" type="button" aria-label="Configuración" aria-haspopup="dialog" aria-controls="settings-dialog" title="Configuración">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.03a1.7 1.7 0 0 0-1.83.35l-.06.06h-3.4l-.02-.09a1.7 1.7 0 0 0-1.22-1.4l-.08-.02-1.7-2.94.06-.06a1.7 1.7 0 0 0 0-2.04l-.06-.06 1.7-2.94.08.03a1.7 1.7 0 0 0 1.83-.35l.06-.06h3.4l.02.09a1.7 1.7 0 0 0 1.22 1.4l.08.02 1.7 2.94-.06.06A1.7 1.7 0 0 0 19.4 15Z" transform="translate(-2.4 -3)"/></svg>
+          <i data-lucide="settings" aria-hidden="true"></i>
         </button>
-        <button id="welcome-header-button" class="header-icon-button welcome-header-button" type="button" aria-label="Abrir mensaje de bienvenida" aria-haspopup="dialog" aria-controls="welcome-dialog" title="Bienvenida">?</button>
+        <button id="welcome-header-button" class="header-icon-button welcome-header-button" type="button" aria-label="Abrir mensaje de bienvenida" aria-haspopup="dialog" aria-controls="welcome-dialog" title="Bienvenida">
+          <i data-lucide="circle-help" aria-hidden="true"></i>
+        </button>
       </div>
     </header>
 
@@ -42,10 +44,10 @@
           <div class="board-files board-files-bottom" aria-hidden="true"></div>
           <div id="captured-bottom" class="captured-material captured-bottom" aria-label="Piezas capturadas"></div>
           <button id="rotate-board-button" class="rotate-board-button board-rotate-top" type="button" aria-label="Girar tablero 180 grados" aria-pressed="false" title="Girar tablero">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 0 1-9 9 9 9 0 0 1-9-9 9 9 0 0 1 9-9c2.3 0 4.4.9 6 2.4L21 8"/><path d="M21 3v5h-5"/></svg>
+            <i data-lucide="rotate-cw" aria-hidden="true"></i>
           </button>
           <button class="rotate-board-button board-rotate-bottom" type="button" aria-label="Girar tablero 180 grados" aria-pressed="false" title="Girar tablero">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 0 1-9 9 9 9 0 0 1-9-9 9 9 0 0 1 9-9c2.3 0 4.4.9 6 2.4L21 8"/><path d="M21 3v5h-5"/></svg>
+            <i data-lucide="rotate-cw" aria-hidden="true"></i>
           </button>
         </div>
         <section id="chess-clocks" class="chess-clocks" aria-label="Relojes de la partida">
@@ -129,13 +131,13 @@
           </div>
         </section>
         <section id="design-message" class="design-message" aria-live="polite" hidden>
-          <button id="close-design-message" class="message-close" type="button" aria-label="Cerrar mensaje">×</button>
+          <button id="close-design-message" class="message-close" type="button" aria-label="Cerrar mensaje"><i data-lucide="x" aria-hidden="true"></i></button>
           <div id="design-message-content"></div>
           <button id="load-in-design-button" class="reset-button" type="button" hidden>Cargar en Modo Diseño</button>
         </section>
         <p class="panel-note">El tablero está listo para una nueva partida.</p>
         <button id="analyze-button" class="reset-button" type="button" aria-controls="analysis-panel">
-          <span aria-hidden="true">⌕</span> Analizar
+          <i data-lucide="search" aria-hidden="true"></i> Analizar
         </button>
         <section id="analysis-panel" class="analysis-panel" aria-label="Análisis de posición" hidden>
           <div class="analysis-heading">
@@ -150,14 +152,14 @@
         </section>
         <div class="control-buttons" role="group" aria-label="Mostrar control de casillas">
           <button id="white-control-button" class="reset-button control-button" type="button" aria-pressed="false" aria-label="Mostrar control de las piezas blancas">
-            <span aria-hidden="true">◉</span><span class="control-label">Control blancas</span>
+            <i data-lucide="circle-dot" aria-hidden="true"></i><span class="control-label">Control blancas</span>
           </button>
           <button id="black-control-button" class="reset-button control-button" type="button" aria-pressed="false" aria-label="Mostrar control de las piezas negras">
-            <span aria-hidden="true">◉</span><span class="control-label">Control negras</span>
+            <i data-lucide="circle-dot" aria-hidden="true"></i><span class="control-label">Control negras</span>
           </button>
         </div>
         <button id="reset-button" class="reset-button" type="button">
-          <span aria-hidden="true">↻</span> Reiniciar partida
+          <i data-lucide="rotate-ccw" aria-hidden="true"></i> Reiniciar partida
         </button>
         <p class="phase-note">Mueve las piezas con clic o arrastrándolas</p>
       </aside>
@@ -168,7 +170,7 @@
     <section class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1">
       <header class="settings-modal-header">
         <div><p class="eyebrow">PREFERENCIAS</p><h2 id="settings-title">Configuración</h2></div>
-        <button id="settings-close" class="settings-close" type="button" aria-label="Cerrar configuración">×</button>
+        <button id="settings-close" class="settings-close" type="button" aria-label="Cerrar configuración"><i data-lucide="x" aria-hidden="true"></i></button>
       </header>
       <div class="settings-modal-body">
         <nav class="settings-categories" aria-label="Categorías de configuración">
@@ -212,7 +214,7 @@
     <section id="welcome-dialog" class="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="welcome-title" tabindex="-1">
       <header class="welcome-modal-header">
         <h2 id="welcome-title">Bienvenido a QChess Studio ♟️</h2>
-        <button id="welcome-close" class="settings-close" type="button" aria-label="Cerrar bienvenida">×</button>
+        <button id="welcome-close" class="settings-close" type="button" aria-label="Cerrar bienvenida"><i data-lucide="x" aria-hidden="true"></i></button>
       </header>
       <div class="welcome-message">
         <p>QChess Studio es tu taller de ajedrez: crea posiciones, plantea jugadas y deja que analice cada movimiento. Puedes aceptar sus propuestas o modificar las piezas del tablero para explorar cualquier posición.</p>
@@ -251,7 +253,7 @@
     <section class="promotion-dialog" role="dialog" aria-modal="true" aria-labelledby="promotion-title">
       <div class="promotion-heading">
         <h2 id="promotion-title">Elige una pieza</h2>
-        <button id="cancel-promotion" class="promotion-cancel" type="button" aria-label="Cancelar coronación">×</button>
+        <button id="cancel-promotion" class="promotion-cancel" type="button" aria-label="Cancelar coronación"><i data-lucide="x" aria-hidden="true"></i></button>
       </div>
       <div class="promotion-options" role="group" aria-label="Pieza de coronación">
         <button class="promotion-option" type="button" data-promotion="q" aria-label="Coronar en dama"><img alt=""><span>Dama</span></button>
@@ -262,5 +264,7 @@
       <button id="cancel-promotion-text" class="promotion-cancel-text" type="button">Cancelar</button>
     </section>
   </div>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script>lucide.createIcons();</script>
 </body>
 </html>
